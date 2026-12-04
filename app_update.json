@@ -1,11 +1,11 @@
 {
-  "latestVersion": "2.2.0",
-  "latestBuildNumber": 22,
+  "latestVersion": "2.2.1",
+  "latestBuildNumber": 23,
   "apkUrl": "https://github.com/dennety/arena-match-releases/releases/latest/download/ArenaMatch-release.apk",
-  "fileSizeMb": 87.6,
-  "downloadHash": "dde2e7f21a2bdbe020250c0225d02f2cd9e5f33f521f6e890bb3147ae79f707c",
-  "sha256": "dde2e7f21a2bdbe020250c0225d02f2cd9e5f33f521f6e890bb3147ae79f707c",
-  "releaseNotes": "• Aura e Rim Light luminosos na silhueta da Carta FIFA (preservando a foto original)\n• Fundo Estúdio/Arena com assinatura ARENA MATCH ao compartilhar no WhatsApp\n• Novas fontes esportivas Teko + Barlow Condensed e selo limpo na carta\n• Logo da Liga personalizável na aba Ligas (com remoção automática de fundo) exibida na Carta\n• Posição ALL (Joga em todos os cantos da quadra de forma versátil)",
+  "fileSizeMb": 87.7,
+  "downloadHash": "0e10fdb2a9923f804b455c84ca09ac7fce4914a029ff5f754e08faee60bf65bc",
+  "sha256": "0e10fdb2a9923f804b455c84ca09ac7fce4914a029ff5f754e08faee60bf65bc",
+  "releaseNotes": "• Link de Cobrança Pix Web na aba Caixa (com sincronização em tempo real)\n• Correção definitiva da exclusão de atletas da base e da Liga\n• Filtro por raridade nas Cartas e pontuação oficial evoluída no Ranking/Cartas\n• Idempotência no encerramento da noite e backup completo de sessões e partidas",
   "forceUpdate": false,
-  "publishedAt": "2026-11-27T18:57:06Z"
+  "publishedAt": "2026-12-04T21:21:24Z"
 }
