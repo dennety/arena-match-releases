@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArenaMatch — Cobrança Pix da Pelada</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-elevated: #17223a;
+      --border: #253453;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #22c55e;
+      --primary-dark: #16a34a;
+      --accent: #38bdf8;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #13213d 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto 40px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .kpi {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .kpi-value {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+      font-family: inherit;
+    }
+    .player-item:hover {
+      border-color: var(--accent);
+    }
+    .player-item:active {
+      transform: scale(0.99);
+    }
+
+    .player-name {
+      font-size: 15px;
+      font-weight: 700;
+      display: block;
+    }
+
+    .player-amount {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-pending {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    .badge-marked {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .badge-paid {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .close-btn {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .amount-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .amount-box .val {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .qr-wrap {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 14px;
+      width: fit-content;
+      margin: 0 auto 14px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #052e16;
+    }
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      color: #ffffff;
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .note-input {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 13.5px;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      font-size: 13px;
+      text-align: center;
+      color: var(--accent);
+      min-height: 20px;
+    }
+
+    .error-box {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="brand">🏐 ArenaMatch • Acerto Pix</div>
+      <h1 id="groupTitle">Carregando cobrança...</h1>
+      <p class="subtitle" id="sessionSubtitle">Aguarde um instante</p>
+
+      <div class="summary-row">
+        <div class="kpi">
+          <span class="kpi-label">Pendentes</span>
+          <span class="kpi-value" id="kpiPending">-</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Informados</span>
+          <span class="kpi-value" id="kpiMarked">-</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Confirmados</span>
+          <span class="kpi-value" id="kpiPaid">-</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="listCard">
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="Buscar seu nome na lista..."
+        aria-label="Buscar seu nome na lista"
+      />
+      <div id="statusMsg" class="subtitle">Carregando atletas...</div>
+      <div id="playerList" class="player-list"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="payModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <strong id="modalPlayerName" style="font-size: 18px;">Atleta</strong>
+        <button class="close-btn" id="closeModalBtn" type="button">Fechar</button>
+      </div>
+
+      <div class="amount-box">
+        <div style="font-size: 13px; color: var(--text-muted);">Valor da sua cota</div>
+        <div class="val" id="modalAmount">R$ 0,00</div>
+      </div>
+
+      <div id="qrSection">
+        <div class="qr-wrap" id="qrcode"></div>
+        <button class="btn btn-secondary" id="copyPixBtn" type="button">
+          📋 Copiar Pix Copia e Cola
+        </button>
+
+        <input
+          type="text"
+          id="payerNoteInput"
+          class="note-input"
+          maxlength="120"
+          placeholder="Observação opcional (ex: paguei pelo Nubank)"
+        />
+
+        <button class="btn btn-primary" id="confirmPaidBtn" type="button">
+          ✅ Já paguei o Pix
+        </button>
+      </div>
+
+      <div id="alreadyPaidSection" style="display: none; text-align: center; padding: 12px 0;">
+        <div style="font-size: 16px; font-weight: 800; color: #4ade80;" id="alreadyPaidTitle">
+          Pagamento registrado!
+        </div>
+        <p class="subtitle" style="margin-top: 6px;" id="alreadyPaidDesc">
+          O organizador da liga já recebeu sua confirmação no Caixa do app.
+        </p>
+      </div>
+
+      <div class="feedback" id="modalFeedback"></div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBEDH5_-YsN3yXGklLgSOlDpXEgNDTOzvQ",
+      authDomain: "arena-match-volley.firebaseapp.com",
+      projectId: "arena-match-volley",
+      storageBucket: "arena-match-volley.firebasestorage.app",
+      messagingSenderId: "991508233342",
+      appId: "1:991508233342:web:f78ed463130ec1a7062c2f"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const params = new URLSearchParams(window.location.search);
+    const linkId = (params.get('c') || '').trim();
+
+    let allItems = [];
+    let selectedItem = null;
+
+    const elGroupTitle = document.getElementById('groupTitle');
+    const elSessionSub = document.getElementById('sessionSubtitle');
+    const elPlayerList = document.getElementById('playerList');
+    const elStatusMsg = document.getElementById('statusMsg');
+    const elSearch = document.getElementById('searchInput');
+    const elModal = document.getElementById('payModal');
+    const elModalName = document.getElementById('modalPlayerName');
+    const elModalAmount = document.getElementById('modalAmount');
+    const elQr = document.getElementById('qrcode');
+    const elFeedback = document.getElementById('modalFeedback');
+    const elQrSection = document.getElementById('qrSection');
+    const elAlreadyPaidSection = document.getElementById('alreadyPaidSection');
+    const elAlreadyPaidTitle = document.getElementById('alreadyPaidTitle');
+    const elAlreadyPaidDesc = document.getElementById('alreadyPaidDesc');
+    const elNoteInput = document.getElementById('payerNoteInput');
+
+    function formatBrl(v) {
+      return Number(v || 0).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    function statusMeta(status) {
+      if (status === 'paid') return { label: 'Pago ✓', cls: 'badge-paid' };
+      if (status === 'markedPaid') return { label: 'Informado • Aguardando', cls: 'badge-marked' };
+      return { label: 'Pagar Pix', cls: 'badge-pending' };
+    }
+
+    function renderList() {
+      const q = (elSearch.value || '').trim().toLowerCase();
+      const filtered = allItems
+        .filter((it) => !q || (it.playerName || '').toLowerCase().includes(q))
+        .sort((a, b) => {
+          const order = { pending: 0, markedPaid: 1, paid: 2 };
+          const oa = order[a.status] ?? 0;
+          const ob = order[b.status] ?? 0;
+          if (oa !== ob) return oa - ob;
+          return (a.playerName || '').localeCompare(b.playerName || '');
+        });
+
+      const pendingCount = allItems.filter((i) => i.status === 'pending').length;
+      const markedCount = allItems.filter((i) => i.status === 'markedPaid').length;
+      const paidCount = allItems.filter((i) => i.status === 'paid').length;
+      document.getElementById('kpiPending').textContent = pendingCount;
+      document.getElementById('kpiMarked').textContent = markedCount;
+      document.getElementById('kpiPaid').textContent = paidCount;
+
+      elPlayerList.innerHTML = '';
+      if (filtered.length === 0) {
+        elStatusMsg.textContent = 'Nenhum atleta encontrado.';
+        return;
+      }
+      elStatusMsg.textContent = 'Toque no seu nome para abrir o QR Code Pix e confirmar o pagamento:';
+
+      filtered.forEach((item) => {
+        const meta = statusMeta(item.status);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'player-item';
+        btn.innerHTML = `
+          <div>
+            <span class="player-name">${escapeHtml(item.playerName || 'Atleta')}</span>
+            <span class="player-amount">${formatBrl(item.amount)}</span>
+          </div>
+          <span class="badge ${meta.cls}">${meta.label}</span>
+        `;
+        btn.addEventListener('click', () => openPayModal(item));
+        elPlayerList.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openPayModal(item) {
+      selectedItem = item;
+      elModalName.textContent = item.playerName || 'Atleta';
+      elModalAmount.textContent = formatBrl(item.amount);
+      elFeedback.textContent = '';
+      elNoteInput.value = item.payerNote || '';
+
+      if (item.status === 'paid' || item.status === 'markedPaid') {
+        elQrSection.style.display = 'none';
+        elAlreadyPaidSection.style.display = 'block';
+        elAlreadyPaidTitle.textContent =
+          item.status === 'paid' ? 'Pagamento confirmado! ✓' : 'Pagamento informado! ✓';
+        elAlreadyPaidDesc.textContent =
+          item.status === 'paid'
+            ? 'Sua cota já está quitada no Caixa da Liga.'
+            : 'Você já informou o pagamento. O organizador conferirá no app em instantes.';
+      } else {
+        elQrSection.style.display = 'block';
+        elAlreadyPaidSection.style.display = 'none';
+        elQr.innerHTML = '';
+        if (window.QRCode && item.brCode) {
+          new QRCode(elQr, {
+            text: item.brCode,
+            width: 196,
+            height: 196,
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      }
+
+      elModal.classList.add('open');
+    }
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      elModal.classList.remove('open');
+    });
+
+    document.getElementById('copyPixBtn').addEventListener('click', async () => {
+      if (!selectedItem || !selectedItem.brCode) return;
+      try {
+        await navigator.clipboard.writeText(selectedItem.brCode);
+        elFeedback.textContent = 'Pix Copia e Cola copiado! Abra o app do seu banco.';
+      } catch (_) {
+        elFeedback.textContent = 'Não foi possível copiar automaticamente.';
+      }
+    });
+
+    document.getElementById('confirmPaidBtn').addEventListener('click', async () => {
+      if (!selectedItem || !linkId) return;
+      const btn = document.getElementById('confirmPaidBtn');
+      btn.disabled = true;
+      elFeedback.textContent = 'Registrando pagamento...';
+
+      try {
+        const note = (elNoteInput.value || '').trim();
+        await db
+          .collection('payment_links')
+          .doc(linkId)
+          .collection('items')
+          .doc(selectedItem.id)
+          .update({
+            status: 'markedPaid',
+            payerNote: note,
+            paidByWebAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+        selectedItem.status = 'markedPaid';
+        openPayModal(selectedItem);
+        renderList();
+      } catch (err) {
+        console.error(err);
+        elFeedback.textContent =
+          'Erro ao confirmar (verifique conexão ou permissões do Firestore).';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    elSearch.addEventListener('input', renderList);
+
+    async function init() {
+      if (!linkId) {
+        elGroupTitle.textContent = 'Link inválido';
+        elSessionSub.textContent = 'Falta o identificador da cobrança (?c=...).';
+        elStatusMsg.innerHTML = '<div class="error-box">Peça ao organizador um novo link de cobrança no app ArenaMatch.</div>';
+        return;
+      }
+
+      try {
+        const linkDoc = await db.collection('payment_links').doc(linkId).get();
+        if (!linkDoc.exists) {
+          elGroupTitle.textContent = 'Cobrança não encontrada';
+          elSessionSub.textContent = 'Este link expirou ou ainda não foi publicado.';
+          elStatusMsg.textContent = '';
+          return;
+        }
+        const linkData = linkDoc.data();
+        elGroupTitle.textContent = linkData.groupName || 'ArenaMatch';
+        elSessionSub.textContent = linkData.sessionTitle || 'Acerto Pix';
+
+        db.collection('payment_links')
+          .doc(linkId)
+          .collection('items')
+          .onSnapshot(
+            (snap) => {
+              allItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+              renderList();
+            },
+            (err) => {
+              console.error(err);
+              elStatusMsg.innerHTML =
+                '<div class="error-box">Erro ao carregar lista de cobrança.</div>';
+            }
+          );
+      } catch (err) {
+        console.error(err);
+        elGroupTitle.textContent = 'Erro ao carregar';
+        elStatusMsg.innerHTML =
+          '<div class="error-box">Não foi possível conectar ao servidor de cobrança.</div>';
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
