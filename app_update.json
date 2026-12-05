@@ -1,11 +1,11 @@
 {
-  "latestVersion": "2.2.1",
-  "latestBuildNumber": 23,
+  "latestVersion": "2.2.2",
+  "latestBuildNumber": 24,
   "apkUrl": "https://github.com/dennety/arena-match-releases/releases/latest/download/ArenaMatch-release.apk",
   "fileSizeMb": 87.7,
-  "downloadHash": "0e10fdb2a9923f804b455c84ca09ac7fce4914a029ff5f754e08faee60bf65bc",
-  "sha256": "0e10fdb2a9923f804b455c84ca09ac7fce4914a029ff5f754e08faee60bf65bc",
-  "releaseNotes": "• Link de Cobrança Pix Web na aba Caixa (com sincronização em tempo real)\n• Correção definitiva da exclusão de atletas da base e da Liga\n• Filtro por raridade nas Cartas e pontuação oficial evoluída no Ranking/Cartas\n• Idempotência no encerramento da noite e backup completo de sessões e partidas",
+  "downloadHash": "173f17fca4b81bb8fa89e91678df808247a8214db0c398d5c6ea27880b1e1dda",
+  "sha256": "173f17fca4b81bb8fa89e91678df808247a8214db0c398d5c6ea27880b1e1dda",
+  "releaseNotes": "• Link de Cobrança Pix Web na aba Caixa (sessão ativa e mensalistas, mesmo sem sessão aberta)\n• Correção definitiva da exclusão de atletas da base e da Liga\n• Filtro por raridade nas Cartas e pontuação oficial evoluída no Ranking/Cartas\n• Idempotência no encerramento da noite e backup completo de sessões e partidas",
   "forceUpdate": false,
-  "publishedAt": "2026-12-04T21:21:24Z"
+  "publishedAt": "2026-12-05T02:06:31Z"
 }
